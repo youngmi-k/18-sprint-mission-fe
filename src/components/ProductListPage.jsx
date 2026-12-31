@@ -3,10 +3,12 @@ import { getProductList } from '../api/products';
 import { useDebounce } from '../hooks/useDebounce';
 import { useFetch } from '../hooks/useFetch';
 import { useIsMobile, useIsTablet } from '../hooks/useMediaQuery';
+import EmptyState from './EmptyState';
 import Pagination from './Pagination';
 import ProductHeader from './ProductHeader';
 import ProductList from './ProductList';
 import styles from './ProductListPage.module.css';
+import ProductListSkeleton from './ProductListSkeleton';
 
 export default function ProductListPage() {
   const [pgNum, setPgNum] = useState(1);
@@ -34,7 +36,11 @@ export default function ProductListPage() {
     setPgNum(1);
   }
 
-  const { data: bestData } = useFetch(
+  const {
+    data: bestData,
+    loading: isBestLoading,
+    error: bestError,
+  } = useFetch(
     (signal) =>
       getProductList(
         { page: 1, pageSize: bestPageSize, orderBy: 'favorite' },
@@ -43,7 +49,11 @@ export default function ProductListPage() {
     [bestPageSize],
   );
 
-  const { data: productsData } = useFetch(
+  const {
+    data: productsData,
+    loading: isProductsLoading,
+    error: productsError,
+  } = useFetch(
     (signal) =>
       getProductList(
         {
@@ -72,7 +82,13 @@ export default function ProductListPage() {
       <div className={styles.container}>
         <section className={styles.bestSection}>
           <h2>베스트 상품</h2>
-          <ProductList items={bestItems} variant="best" />
+          {isBestLoading ? (
+            <ProductListSkeleton count={bestPageSize} variant="best" />
+          ) : bestError ? (
+            <EmptyState />
+          ) : (
+            <ProductList items={bestItems} variant="best" />
+          )}
         </section>
         <section className={styles.productSection}>
           <div className={styles.productContent}>
@@ -83,7 +99,13 @@ export default function ProductListPage() {
               order={order}
               onOrderChange={handleOrderChange}
             />
-            <ProductList items={items} />
+            {isProductsLoading ? (
+              <ProductListSkeleton count={pageSize} />
+            ) : productsError ? (
+              <EmptyState />
+            ) : (
+              <ProductList items={items} />
+            )}
           </div>
           <Pagination
             currentPage={pgNum}
