@@ -1,0 +1,30 @@
+.statusMessage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 8px;
+  width: 100%;
+  padding: 30px 20px;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.statusIcon {
+  font-size: 2rem;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.statusTitle {
+  color: var(--secondary-700);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.statusDesc {
+  color: var(--secondary-500);
+  font-size: 0.875rem;
+  font-weight: 400;
+}

@@ -2,7 +2,7 @@ import { api } from './api.js';
 
 const PRODUCT_ENDPOINT = '/products';
 
-export const getProductList = async (params = {}) => {
+export const getProductList = async (params = {}, options = {}) => {
   const { page = 1, pageSize = 10, orderBy = 'recent', keyword } = params;
   const searchParams = new URLSearchParams({
     page,
@@ -11,7 +11,7 @@ export const getProductList = async (params = {}) => {
     ...(keyword && { keyword }),
   });
 
-  return await api.get(`${PRODUCT_ENDPOINT}?${searchParams}`);
+  return await api.get(`${PRODUCT_ENDPOINT}?${searchParams}`, options);
 };
 
 export const getProduct = async (productId) => {

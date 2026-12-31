@@ -1,6 +1,7 @@
 .main {
+  flex: 1;
   margin: 0 auto;
-  margin-top: min(var(--header-height), 70px);
+  width: 100%;
   max-width: 1200px;
   padding: 26px 0 140px;
 }
