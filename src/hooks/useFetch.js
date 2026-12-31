@@ -6,23 +6,20 @@ export function useFetch(fetchFn, deps = []) {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    let isCancelled = false;
+    const controller = new AbortController();
 
     async function fetchData() {
       try {
         setLoading(true);
         setError(null);
 
-        const result = await fetchFn();
-        if (!isCancelled) {
-          setData(result);
-        }
+        const result = await fetchFn(controller.signal);
+        setData(result);
       } catch (err) {
-        if (!isCancelled) {
-          setError(err.message);
-        }
+        if (err.name === 'AbortError') return;
+        setError(err.message);
       } finally {
-        if (!isCancelled) {
+        if (!controller.signal.aborted) {
           setLoading(false);
         }
       }
@@ -31,7 +28,7 @@ export function useFetch(fetchFn, deps = []) {
     fetchData();
 
     return () => {
-      isCancelled = true;
+      controller.abort();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);

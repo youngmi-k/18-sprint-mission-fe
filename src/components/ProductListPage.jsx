@@ -35,19 +35,25 @@ export default function ProductListPage() {
   }
 
   const { data: bestData } = useFetch(
-    () =>
-      getProductList({ page: 1, pageSize: bestPageSize, orderBy: 'favorite' }),
+    (signal) =>
+      getProductList(
+        { page: 1, pageSize: bestPageSize, orderBy: 'favorite' },
+        { signal },
+      ),
     [bestPageSize],
   );
 
   const { data: productsData } = useFetch(
-    () =>
-      getProductList({
-        page: pgNum,
-        pageSize,
-        orderBy: order,
-        keyword: debouncedKeyword,
-      }),
+    (signal) =>
+      getProductList(
+        {
+          page: pgNum,
+          pageSize,
+          orderBy: order,
+          keyword: debouncedKeyword,
+        },
+        { signal },
+      ),
     [pgNum, pageSize, order, debouncedKeyword],
   );
 

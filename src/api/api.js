@@ -33,19 +33,22 @@ const request = async (endpoint, options = {}) => {
 };
 
 export const api = {
-  get: (endpoint) => request(endpoint),
-  post: (endpoint, data) =>
+  get: (endpoint, options) => request(endpoint, options),
+  post: (endpoint, data, options) =>
     request(endpoint, {
+      ...options,
       method: 'POST',
       body: JSON.stringify(data),
     }),
-  patch: (endpoint, data) =>
+  patch: (endpoint, data, options) =>
     request(endpoint, {
+      ...options,
       method: 'PATCH',
       body: JSON.stringify(data),
     }),
-  delete: (endpoint) =>
+  delete: (endpoint, options) =>
     request(endpoint, {
+      ...options,
       method: 'DELETE',
     }),
 };
