@@ -1,17 +1,25 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { getProductList } from '../api/products';
+import { useDebounce } from '../hooks/useDebounce';
 import { useFetch } from '../hooks/useFetch';
 import { useIsMobile, useIsTablet } from '../hooks/useMediaQuery';
-import ProductList from './ProductList';
 import Pagination from './Pagination';
 import ProductHeader from './ProductHeader';
+import ProductList from './ProductList';
 import styles from './ProductListPage.module.css';
 
 export default function ProductListPage() {
   const [pgNum, setPgNum] = useState(1);
   const [order, setOrder] = useState('recent');
   const [keyword, setKeyword] = useState('');
-  const [debouncedKeyword, setDebouncedKeyword] = useState('');
+  const debouncedKeyword = useDebounce(keyword, 500);
+
+  // 검색어(debouncedKeyword) 변경 시 페이지를 1로 초기화
+  const [prevKeyword, setPrevKeyword] = useState(debouncedKeyword);
+  if (prevKeyword !== debouncedKeyword) {
+    setPrevKeyword(debouncedKeyword);
+    setPgNum(1);
+  }
 
   const isMobile = useIsMobile();
   const isTablet = useIsTablet();
@@ -25,15 +33,6 @@ export default function ProductListPage() {
     setPrevPageSize(pageSize);
     setPgNum(1);
   }
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedKeyword(keyword);
-      setPgNum(1);
-    }, 500);
-
-    return () => clearTimeout(timer);
-  }, [keyword]);
 
   const { data: bestData } = useFetch(
     () =>
